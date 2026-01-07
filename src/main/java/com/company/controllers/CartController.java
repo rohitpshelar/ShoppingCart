@@ -1,6 +1,7 @@
 package com.company.controllers;
 
-import com.company.models.CartItem;
+import com.company.dto.CartCalculationRequest;
+import com.company.dto.CartTotalResponse;
 import com.company.models.Client;
 import com.company.models.ShoppingCart;
 import com.company.ports.CartCalculationPort;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/cart")
@@ -27,7 +27,6 @@ public class CartController {
         this.cartCalculationPort = cartCalculationPort;
     }
 
-
     @PostMapping("/calculate")
     public ResponseEntity<CartTotalResponse> calculateTotal(@Valid @RequestBody CartCalculationRequest request) {
         Client client = cartCalculationPort.findClientById(request.clientId())
@@ -40,13 +39,4 @@ public class CartController {
 
     }
 
-    // Request/Response DTOs
-    public record CartCalculationRequest(
-            String clientId,
-            List<CartItem> items
-    ) {}
-
-    public record CartTotalResponse(
-            BigDecimal total
-    ) {}
 }

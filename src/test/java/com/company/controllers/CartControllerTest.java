@@ -1,6 +1,7 @@
 package com.company.controllers;
 
 
+import com.company.dto.CartCalculationRequest;
 import com.company.models.CartItem;
 import com.company.models.ProductType;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -42,7 +43,7 @@ class CartControllerIntegrationTest  {
         @Test
         void calculateTotal_individualClientWithValidCart_returnsCorrectTotal() throws Exception {
             // Given
-            var request = new CartController.CartCalculationRequest(
+            var request = new CartCalculationRequest(
                     "IND001",
                     List.of(
                             new CartItem(ProductType.HIGH_END_PHONE, 2),
@@ -61,7 +62,7 @@ class CartControllerIntegrationTest  {
         @Test
         void calculateTotal_professionalSmallCompany_returnsCorrectTotal() throws Exception {
             // Given
-            var request = new CartController.CartCalculationRequest(
+            var request = new CartCalculationRequest(
                     "PRO001",
                     List.of(
                             new CartItem(ProductType.HIGH_END_PHONE, 3),
@@ -81,7 +82,7 @@ class CartControllerIntegrationTest  {
         @Test
         void calculateTotal_professionalLargeCompany_returnsCorrectTotal() throws Exception {
             // Given
-            var request = new CartController.CartCalculationRequest(
+            var request = new CartCalculationRequest(
                     "PRO002",
                     List.of(
                             new CartItem(ProductType.HIGH_END_PHONE, 5),
@@ -100,7 +101,7 @@ class CartControllerIntegrationTest  {
         @Test
         void calculateTotal_multipleQuantities_returnsCorrectTotal() throws Exception {
             // Given
-            var request = new CartController.CartCalculationRequest(
+            var request = new CartCalculationRequest(
                     "IND001",
                     List.of(
                             new CartItem(ProductType.HIGH_END_PHONE, 10),
@@ -122,7 +123,7 @@ class CartControllerIntegrationTest  {
         @Test
         void calculateTotal_emptyCart_returnsZero() throws Exception {
             // Given
-            var request = new CartController.CartCalculationRequest(
+            var request = new CartCalculationRequest(
                     "IND001",
                     List.of()
             );
