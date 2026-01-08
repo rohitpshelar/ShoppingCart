@@ -1,51 +1,113 @@
 package com.company.services;
 
-
 import com.company.models.Client;
+import com.company.models.ClientType;
 import com.company.models.ProductType;
-import com.company.models.ProfessionalClient;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
+@Service
 public class PricingService {
 
-    private static final BigDecimal HIGH_END_PHONE_INDIVIDUAL = BigDecimal.valueOf(1500);
-    private static final BigDecimal MID_RANGE_PHONE_INDIVIDUAL = BigDecimal.valueOf(800);
-    private static final BigDecimal LAPTOP_INDIVIDUAL = BigDecimal.valueOf(1200);
+    private final Map<ClientType, PricingStrategy> pricingStrategies = new HashMap<>();
+    private final PricingConfiguration pricingConfiguration;
 
-    private static final BigDecimal HIGH_END_PHONE_PRO_LARGE = BigDecimal.valueOf(1000);
-    private static final BigDecimal MID_RANGE_PHONE_PRO_LARGE = BigDecimal.valueOf(550);
-    private static final BigDecimal LAPTOP_PRO_LARGE = BigDecimal.valueOf(900);
+    @Value("${pricing.revenue.threshold:10000000}")
+    private BigDecimal revenueThreshold;
 
-    private static final BigDecimal HIGH_END_PHONE_PRO_SMALL = BigDecimal.valueOf(1150);
-    private static final BigDecimal MID_RANGE_PHONE_PRO_SMALL = BigDecimal.valueOf(600);
-    private static final BigDecimal LAPTOP_PRO_SMALL = BigDecimal.valueOf(1000);
+    public PricingService(PricingConfiguration pricingConfiguration) {
+        this.pricingConfiguration = pricingConfiguration;
+    }
+
+    @PostConstruct
+    public void initialize() {
+        initializePricingStrategies();
+    }
+
+    private void initializePricingStrategies() {
+        // Initialize Individual Pricing Strategy
+        Map<ProductType, BigDecimal> individualPrices = pricingConfiguration.productPricing()
+                .entrySet().stream()
+                .collect(HashMap::new,
+                        (map, entry) -> {
+                            BigDecimal price = entry.getValue().get(ClientType.INDIVIDUAL);
+                            if (price != null) {
+                                map.put(entry.getKey(), price);
+                            }
+                        },
+                        HashMap::putAll);
+
+        pricingStrategies.put(ClientType.INDIVIDUAL,
+                new IndividualPricingStrategy(individualPrices));
+
+        // Initialize Professional Pricing Strategy
+        Map<ProductType, BigDecimal> smallCompanyPrices = new HashMap<>();
+        Map<ProductType, BigDecimal> largeCompanyPrices = new HashMap<>();
+
+        pricingConfiguration.productPricing().forEach((productType, clientPrices) -> {
+            BigDecimal smallPrice = clientPrices.get(ClientType.PROFESSIONAL_SMALL);
+            BigDecimal largePrice = clientPrices.get(ClientType.PROFESSIONAL_LARGE);
+
+            if (smallPrice != null) {
+                smallCompanyPrices.put(productType, smallPrice);
+            }
+            if (largePrice != null) {
+                largeCompanyPrices.put(productType, largePrice);
+            }
+        });
+
+        pricingStrategies.put(ClientType.PROFESSIONAL,
+                new ProfessionalPricingStrategy(smallCompanyPrices, largeCompanyPrices, revenueThreshold));
+    }
 
     public BigDecimal calculateUnitPrice(Client client, ProductType productType) {
-        return switch (client.getType()) {
-            case INDIVIDUAL -> getIndividualPrice(productType);
-            case PROFESSIONAL -> getProfessionalPrice((ProfessionalClient) client, productType);
-        };
+        PricingStrategy strategy = getStrategyForClient(client)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No pricing strategy found for client type: " + client.getType()));
+
+        return strategy.calculatePrice(productType, client);
     }
 
-    private BigDecimal getIndividualPrice(ProductType productType) {
-        return switch (productType) {
-            case HIGH_END_PHONE -> HIGH_END_PHONE_INDIVIDUAL;
-            case MID_RANGE_PHONE -> MID_RANGE_PHONE_INDIVIDUAL;
-            case LAPTOP -> LAPTOP_INDIVIDUAL;
-        };
+    public void addPricingStrategy(ClientType clientType, PricingStrategy strategy) {
+        pricingStrategies.put(clientType, strategy);
     }
 
-    private BigDecimal getProfessionalPrice(ProfessionalClient client, ProductType productType) {
-        boolean isLargeCompany = client.isLargeCompany();
+    public void updateProductPrice(ProductType productType, ClientType clientType, BigDecimal price) {
+        pricingConfiguration.productPricing()
+                .computeIfAbsent(productType, k -> new HashMap<>())
+                .put(clientType, price);
 
-        return switch (productType) {
-            case HIGH_END_PHONE -> isLargeCompany ?
-                    HIGH_END_PHONE_PRO_LARGE : HIGH_END_PHONE_PRO_SMALL;
-            case MID_RANGE_PHONE -> isLargeCompany ?
-                    MID_RANGE_PHONE_PRO_LARGE : MID_RANGE_PHONE_PRO_SMALL;
-            case LAPTOP -> isLargeCompany ?
-                    LAPTOP_PRO_LARGE : LAPTOP_PRO_SMALL;
-        };
+        // Reinitialize strategies with updated prices
+        initializePricingStrategies();
+    }
+
+    public List<ProductType> getAvailableProducts() {
+        return pricingConfiguration.productPricing().keySet().stream()
+                .sorted()
+                .toList();
+    }
+
+    public Map<ClientType, BigDecimal> getProductPrices(ProductType productType) {
+        return new HashMap<>(pricingConfiguration.productPricing()
+                .getOrDefault(productType, Map.of()));
+    }
+
+    public void addNewProduct(ProductType productType, Map<ClientType, BigDecimal> prices) {
+        pricingConfiguration.productPricing().put(productType, new HashMap<>(prices));
+        initializePricingStrategies();
+    }
+
+    private Optional<PricingStrategy> getStrategyForClient(Client client) {
+        initializePricingStrategies();
+        return pricingStrategies.values().stream()
+                .filter(strategy -> strategy.supports(client))
+                .findFirst();
     }
 }

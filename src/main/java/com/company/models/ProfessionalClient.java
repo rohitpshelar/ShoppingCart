@@ -23,6 +23,10 @@ public record ProfessionalClient(
     }
 
     public boolean isLargeCompany() {
-        return annualRevenue.compareTo(BigDecimal.valueOf(10_000_000)) > 0;
+        return isLargeCompany(BigDecimal.valueOf(10_000_000));
+    }
+
+    public boolean isLargeCompany(BigDecimal threshold) {
+        return annualRevenue.compareTo(threshold) > 0;
     }
 }

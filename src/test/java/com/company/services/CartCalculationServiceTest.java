@@ -2,6 +2,7 @@ package com.company.services;
 
 
 import com.company.models.*;
+import com.company.repository.CartCalculationPort;
 import com.company.services.impl.CartCalculationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,7 +21,12 @@ class CartCalculationServiceTest {
     @InjectMocks
     private CartCalculationService cartCalculationService;
 
+    @InjectMocks
+    private PricingConfiguration pricingConfiguration;
 
+    public CartCalculationServiceTest(CartCalculationPort cartCalculationPort, PricingConfiguration pricingConfiguration) {
+        this.pricingConfiguration = pricingConfiguration;
+        this.cartCalculationService = new CartCalculationService(cartCalculationPort,pricingConfiguration);  }
 
     @Test
     void calculateTotal_validClient_returnsTotal() {

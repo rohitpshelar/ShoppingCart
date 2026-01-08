@@ -13,8 +13,13 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PricingServiceTest {
+    private final PricingConfiguration pricingConfiguration;
+    private final PricingService pricingService;
 
-    private final PricingService pricingService = new PricingService();
+    PricingServiceTest(PricingConfiguration pricingConfiguration) {
+        this.pricingConfiguration = pricingConfiguration;
+        this.pricingService = new PricingService(pricingConfiguration);
+    }
 
     @Test
     void calculateUnitPrice_individualClient_returnsCorrectPrices() {

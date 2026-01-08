@@ -11,9 +11,15 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class CartCalculatorTest {
+    private final PricingConfiguration pricingConfiguration;
+    private final PricingService pricingService;
+    private final CartCalculator cartCalculator;
 
-    private final PricingService pricingService = new PricingService();
-    private final CartCalculator cartCalculator = new CartCalculator(pricingService);
+    CartCalculatorTest(PricingConfiguration pricingConfiguration) {
+        this.pricingConfiguration = pricingConfiguration;
+        this.pricingService = new PricingService(pricingConfiguration);
+        this.cartCalculator = new CartCalculator(pricingService);
+    }
 
     @Test
     void calculateTotal_emptyCart_returnsZero() {
