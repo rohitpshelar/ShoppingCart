@@ -6,6 +6,9 @@ import com.company.models.Client;
 import com.company.models.ShoppingCart;
 import com.company.repository.CartCalculationPort;
 import com.company.services.impl.CartCalculationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,6 +31,36 @@ public class CartController {
     }
 
     @PostMapping("/calculate")
+    @Operation(
+            summary = "Client data in InMemoryClientRepository - IND001, PRO001, PRO002",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    required = true,
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(
+                                    example = """
+                           {
+                              "clientId": "IND001",
+                              "items": [
+                                {
+                                  "productType": "HIGH_END_PHONE",
+                                  "quantity": 1
+                                },
+                                {
+                                  "productType": "MID_RANGE_PHONE",
+                                  "quantity": 1
+                                },
+                                {
+                                  "productType": "LAPTOP",
+                                  "quantity": 1
+                                }
+                              ]
+                           }
+                """
+                            )
+                    )
+            )
+    )
     public ResponseEntity<CartTotalResponse> calculateTotal(@Valid @RequestBody CartCalculationRequest request) {
         Client client = cartCalculationPort.findClientById(request.clientId())
                 .orElseThrow(() -> new IllegalArgumentException("Client not found"));

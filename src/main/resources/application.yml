@@ -1,0 +1,4 @@
+# Pricing Configuration
+pricing:
+  revenue:
+    threshold: 10000000
