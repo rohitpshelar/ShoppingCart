@@ -1,8 +1,10 @@
-package com.company.services;
+package com.company.services.impl;
 
 import com.company.models.ShoppingCart;
-import com.company.ports.CalculateCartUseCase;
-import com.company.ports.CartCalculationPort;
+import com.company.services.CalculateCartUseCase;
+import com.company.repository.CartCalculationPort;
+import com.company.services.CartCalculator;
+import com.company.services.PricingService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

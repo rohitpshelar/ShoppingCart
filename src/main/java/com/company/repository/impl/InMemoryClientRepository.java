@@ -1,9 +1,9 @@
-package com.company.repository;
+package com.company.repository.impl;
 
 
 
 import com.company.models.*;
-import com.company.ports.CartCalculationPort;
+import com.company.repository.CartCalculationPort;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;

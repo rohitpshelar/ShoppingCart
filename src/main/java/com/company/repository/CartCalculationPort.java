@@ -1,4 +1,4 @@
-package com.company.ports;
+package com.company.repository;
 
 import com.company.models.Client;
 import org.springframework.stereotype.Service;
